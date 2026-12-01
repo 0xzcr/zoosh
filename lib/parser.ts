@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { openAiBaseUrl } from "./openai.ts";
+
 const expenseParseResponseSchema = z.object({
   payer_id: z.string().uuid().optional(),
   total_amount_paise: z.number().int().positive().optional(),
@@ -32,7 +34,7 @@ export async function parseExpenseText({ text, payerId, payerLabel, subgroupName
     : "gpt-4.1-mini";
   const toolName = "extract_expense";
 
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+  const response = await fetch(`${openAiBaseUrl()}/chat/completions`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
