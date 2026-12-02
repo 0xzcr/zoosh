@@ -88,3 +88,6 @@ Desktop.ini
 *.trace
 .vercel
 .env*
+
+# local videos (ads, demos)
+*.mp4

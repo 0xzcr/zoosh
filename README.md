@@ -31,11 +31,40 @@ tests/                Automated ledger and application tests
 - `lib/linq.ts`: Linq notifications and webhook verification.
 - `supabase/migrations/`: the source of truth for the database schema and security policies.
 
+## Setup
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+**Supabase (required).**
+- Create a project and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SERVICE_ROLE_KEY`. `npm run build` needs them too, because some pages are prerendered.
+- Apply `supabase/migrations/` in filename order, with `npx supabase db push` on a linked project or in the SQL editor.
+
+**Expense parsing.**
+- Typed expenses become structured data through an OpenAI-compatible chat API with tool calling.
+- `OPENAI_BASE_URL` points it at another server, so a local model works without a paid key:
+
+```bash
+OPENAI_BASE_URL=http://localhost:11434/v1   # Ollama
+OPENAI_API_KEY=ollama
+OPENAI_EXPENSE_MODEL=qwen2.5:3b
+```
+
+- With `qwen2.5:3b`, "I paid 900 for dinner, split between me and Bob" parses to 90000 paise, split equally between the payer and Bob.
+- Voice expenses use the same base URL for `/audio/transcriptions`. Ollama doesn't serve that endpoint, so voice needs OpenAI or a local Whisper server with the OpenAI API.
+
+**Payments and notifications (optional for trying the app).**
+- Prava and Cashfree keys are needed only to settle, and should stay on sandbox keys while testing.
+- Linq and Resend send settlement reminders.
+- Each one is described in `.env.example`.
+
 ## Common Commands
 
 ```bash
 npm run dev
 npm run lint
-npm test
+npm test        # ledger and expense-parser tests; no network or keys needed
 npm run build
 ```

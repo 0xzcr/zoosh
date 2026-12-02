@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { apiError } from "@/lib/api-errors";
+import { openAiBaseUrl } from "@/lib/openai";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -91,7 +92,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sub
   transcriptionForm.append("prompt", "Zoosh group expense vocabulary: rupees, paise, dinner, lunch, outing, group members.");
 
   try {
-    const response = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+    const response = await fetch(`${openAiBaseUrl()}/audio/transcriptions`, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}` },
       body: transcriptionForm,
